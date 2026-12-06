@@ -230,3 +230,7 @@ Windows 11
 - [Testcontainers](https://testcontainers.com/)
 
 As referências externas são indicações de leitura complementar, não uma verificação online realizada para esta consolidação.
+
+Repositorio Full Cycle - Guia/Tutorial rápido do WSL2 + Docker 
+https://github.com/codeedu/wsl2-docker-quickstart/blob/main/README.md#liberar-mem%C3%B3ria-ram-do-wsl-2
+
