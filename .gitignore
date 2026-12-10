@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build output
+dist/
+build/
+bin/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# Go binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go test binaries
+*.test
+
+# Go test coverage
+*.out
+coverage/
+
+# Go workspace
+go.work
+go.work.sum
+
+# Go application binaries generated locally
+/01-docker-in-practice/mygo_app/main
+/01-docker-in-practice/mygo_app/server

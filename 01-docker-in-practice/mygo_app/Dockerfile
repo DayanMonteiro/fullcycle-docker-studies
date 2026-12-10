@@ -2,6 +2,17 @@
 # AS builder assigns a name to this stage so it can be referenced later
 FROM golang:latest AS builder
 
+# Define the maintainer responsible for maintaining the Docker image
+LABEL maintainer="Dayan"
+
+# Identify the intended deployment environment for this image.
+# This is metadata only and does not configure environment variables.
+LABEL env="production"
+
+# Enable Traefik to discover and manage the container through its Docker provider.
+# This label is used for automatic service discovery and routing configuration.
+# LABEL traefik.enable="true"
+
 # Create and set /app as the working directory inside the image
 WORKDIR /app
 
