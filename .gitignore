@@ -1,47 +1,81 @@
-# Dependencies
-node_modules/
+# ==========================================
+# Docker and BuildKit
+# ==========================================
+docker-cache/
+.buildx-cache/
+.docker-cache/
 
-# Environment variables
+# ==========================================
+# Node.js
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
 .env
 .env.*
 !.env.example
 
+# ==========================================
 # Logs
+# ==========================================
 *.log
-npm-debug.log*
+logs/
 
-# Build output
+# ==========================================
+# Build artifacts
+# ==========================================
 dist/
 build/
 bin/
+coverage/
 
-# Operating system files
-.DS_Store
-Thumbs.db
-
-# Python
-__pycache__/
-.venv/
-*.pyc
-
-# Go binaries
+# ==========================================
+# Go
+# ==========================================
 *.exe
 *.exe~
 *.dll
 *.so
 *.dylib
-
-# Go test binaries
 *.test
-
-# Go test coverage
 *.out
-coverage/
 
-# Go workspace
-go.work
-go.work.sum
-
-# Go application binaries generated locally
 /01-docker-in-practice/mygo_app/main
 /01-docker-in-practice/mygo_app/server
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+.venv/
+venv/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# ==========================================
+# Operating system files
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# IDE and editor files
+# ==========================================
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# Temporary files
+# ==========================================
+*.tmp
+*.temp
