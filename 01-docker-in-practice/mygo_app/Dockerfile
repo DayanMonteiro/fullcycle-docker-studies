@@ -7,7 +7,7 @@ LABEL maintainer="Dayan"
 
 # Identify the intended deployment environment for this image.
 # This is metadata only and does not configure environment variables.
-LABEL env="production"
+# LABEL env="production"
 
 # Enable Traefik to discover and manage the container through its Docker provider.
 # This label is used for automatic service discovery and routing configuration.
@@ -32,17 +32,17 @@ RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o server main.go
 # Stage 2: Create a minimal runtime image
 # scratch is an empty base image without an operating system
 # distribution, shell, package manager, or compiler
-# FROM scratch
+FROM scratch
 
 # Run the application using a non-root user with UID 1001
 # This reduces privileges and follows the principle of least privilege
-# USER 1001
+USER 1001
 
 # Copy only the compiled binary from the builder stage
 # --from=builder references the stage named in the first FROM instruction
 # /app/server is the source path in the builder stage
 # /server is the destination path in the final image
-#  COPY --from=builder /app/server /server
+COPY --from=builder /app/server /server
 
 # Define the default command executed when the container starts
 # Execute the compiled Go binary without requiring a shell
@@ -53,4 +53,4 @@ RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o server main.go
 # Instead, those arguments are appended to the executable as parameters.
 # ENTRYPOINT can be explicitly overridden using the --entrypoint flag.
 ENTRYPOINT ["./server"]
-CMD ["8080"]
+# CMD ["8080"]
