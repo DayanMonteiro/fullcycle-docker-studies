@@ -1,0 +1,259 @@
+# Defines all application services managed by Docker Compose.
+services:
+
+  # ==========================================
+  # NODE.JS APPLICATION - BIND MOUNT
+  # ==========================================
+
+  # Defines the Node.js application service.
+  nodeapp:
+
+    # Configures how the application's Docker image is built.
+    build:
+
+      # Defines the directory used as the Docker build context.
+      context: ./node
+
+      # Specifies the Dockerfile used to build the image.
+      dockerfile: Dockerfile
+
+    # Defines the services that must be initialized
+    # before starting the Node.js application.
+    depends_on:
+
+      # Defines MongoDB as an application dependency.
+      mongo:
+
+        # Waits until MongoDB passes its healthcheck.
+        condition: service_healthy
+
+    # Defines environment variables directly inside the container.
+    environment:
+
+      # Creates an environment variable accessible through
+      # process.env.MY_VAR in the Node.js application.
+      - MY_VAR=123456
+
+    # Loads environment variables from external files.
+    env_file:
+
+      # Loads environment variables from the specified .env file.
+      - ./node/.env
+
+    # Configures storage mounts for the container.
+    volumes:
+
+      # Mounts the local Node.js directory into /app.
+      # Changes made on the host are reflected in the container.
+      - ./node:/app
+
+    # Defines the networks connected to this service.
+    networks:
+
+      # Connects the application to the backend network.
+      - backend
+
+      # Allows the application to communicate with MongoDB.
+      - db-net
+
+    # Adds custom hostname mappings to the container.
+    extra_hosts:
+
+      # Maps host.docker.internal to the Docker host gateway,
+      # allowing access to services running outside containers.
+      - "host.docker.internal:host-gateway"
+
+
+  # ==========================================
+  # NODE.JS APPLICATION - COMPOSE WATCH
+  # ==========================================
+
+  # Defines a separate Node.js service using Compose Watch.
+  nodeapp-watch:
+
+    # Configures the Docker image build process.
+    build:
+
+      # Uses the local Node.js directory as the build context.
+      context: ./node
+
+      # Specifies the Dockerfile used to build the image.
+      dockerfile: Dockerfile
+
+    # Defines the application startup dependencies.
+    depends_on:
+
+      # Specifies MongoDB as a required dependency.
+      mongo:
+
+        # Starts the application after MongoDB becomes healthy.
+        condition: service_healthy
+
+    # Defines development-specific service configurations.
+    develop:
+
+      # Configures automatic file monitoring and update rules.
+      watch:
+
+        # Monitors changes inside the local Node.js directory.
+        - path: ./node
+
+          # Defines the destination directory inside the container.
+          target: /app
+
+          # Synchronizes changed files without rebuilding
+          # the image or restarting the container.
+          action: sync
+
+          # Excludes files and directories from this watch rule.
+          # Paths are relative to the monitored directory.
+          ignore:
+
+            # Prevents host dependencies from being copied
+            # into the container's dependency directory.
+            - node_modules/
+
+            # Excludes package.json because it has
+            # a dedicated rebuild rule below.
+            - package.json
+
+            # Excludes index.js because it has
+            # a dedicated sync+restart rule below.
+            - index.js
+
+        # Monitors changes to the application's package.json file.
+        - path: ./node/package.json
+
+          # Rebuilds the Docker image and recreates the service
+          # when the dependency configuration changes.
+          action: rebuild
+
+        # Monitors changes to the application's entry point.
+        - path: ./node/index.js
+
+          # Defines the destination file inside the container.
+          target: /app/index.js
+
+          # Synchronizes the modified file and restarts
+          # the service container to apply the changes.
+          action: sync+restart
+
+    # Defines the networks connected to the service.
+    networks:
+
+      # Connects the application to the backend network.
+      - backend
+
+      # Allows the application to resolve the MongoDB hostname
+      # and establish a connection through the internal network.
+      - db-net
+
+
+  # ==========================================
+  # NGINX WEB SERVER
+  # ==========================================
+
+  # Defines the Nginx web server service.
+  nginx:
+
+    # Uses the Nginx image from Docker Hub with the latest tag.
+    image: nginx:latest
+
+    # Publishes container ports on the host machine.
+    ports:
+
+      # Maps host port 8080 to container port 80.
+      # The web server can be accessed at http://localhost:8080.
+      - "8080:80"
+
+    # Configures storage mounts for the Nginx container.
+    volumes:
+
+      # Mounts the local HTML directory into the default
+      # Nginx directory used to serve static content.
+      - ./nginx-html:/usr/share/nginx/html
+
+    # Defines the networks connected to the Nginx service.
+    networks:
+
+      # Connects Nginx exclusively to the frontend network.
+      - frontend
+
+
+  # ==========================================
+  # MONGODB DATABASE
+  # ==========================================
+
+  # Defines the MongoDB database service.
+  mongo:
+
+    # Uses the MongoDB image from Docker Hub with the latest tag.
+    image: mongo:latest
+
+    # Configures automatic container health verification.
+    healthcheck:
+
+      # Executes a MongoDB ping command using the MongoDB Shell.
+      # A successful exit code indicates a successful healthcheck.
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+
+      # Defines the interval between healthcheck executions.
+      interval: 5s
+
+      # Marks the container as unhealthy after five consecutive
+      # healthcheck failures counted toward the retry limit.
+      retries: 5
+
+      # Provides an initial grace period during startup.
+      # Failures during this period normally do not count
+      # toward the retry limit.
+      start_period: 10s
+
+      # Defines the maximum execution time for each healthcheck.
+      # A check exceeding this duration is considered failed.
+      timeout: 5s
+
+    # Configures persistent storage for MongoDB.
+    volumes:
+
+      # Mounts a Docker-managed named volume into the
+      # MongoDB directory responsible for storing database files.
+      - mongo_data:/data/db
+
+    # Defines the networks connected to MongoDB.
+    networks:
+
+      # Connects MongoDB exclusively to the database network.
+      # Only services sharing this network can communicate
+      # directly with MongoDB through its service hostname.
+      - db-net
+
+
+# ==========================================
+# PERSISTENT VOLUMES
+# ==========================================
+
+# Declares named volumes managed by Docker Compose.
+volumes:
+
+  # Creates a persistent volume for MongoDB database files.
+  # The volume survives container removal and recreation
+  # unless explicitly deleted.
+  mongo_data:
+
+
+# ==========================================
+# NETWORK INFRASTRUCTURE
+# ==========================================
+
+# Declares custom networks managed by Docker Compose.
+networks:
+
+  # Creates a network for database communication.
+  db-net:
+
+  # Creates a network for backend services.
+  backend:
+
+  # Creates a network for frontend services.
+  frontend:
