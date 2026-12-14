@@ -7,27 +7,39 @@ app.get('/', (req, res) => {
 })
 
 app.get('/external-api', async function(req, res){
-  const address = 'http://host.docker.internal:9000/products';
-//   const address = 'http://external-api:9000/products';
+//   const address = 'http://host.docker.internal:9000/products';
+  const address = 'http://external-api:9000/products';
   const response = await fetch(address)
   const data = await response.json()
   res.send(data)
 });
 
-app.get('/test-db', async function(req, res){
+app.get('/test-db', (req, res) => {
   const mysql = require('mysql2');
+
   const connection = mysql.createConnection({
-    host     : process.env.DB_HOST,
-    user     : process.env.DB_USER,
-    password : process.env.DB_PASSWORD,
-    database : process.env.DB_DATABASE,
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_DATABASE,
+
+      // Disabled by default unless explicitly enabled
+    allowPublicKeyRetrieval:
+        process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   });
+
   connection.connect(error => {
     if (error) {
-      console.error('Error connecting to database: ', error);
-      return;
+      console.error('Error connecting to database:', error);
+
+      // Return an HTTP response when the connection fails
+      return res.status(500).send('Database connection failed');
     }
-    res.send('Connected to DB');
+
+    // Close the database connection
+    connection.end();
+
+    return res.send('Connected to DB');
   });
 });
 
