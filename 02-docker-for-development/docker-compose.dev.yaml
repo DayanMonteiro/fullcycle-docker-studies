@@ -1,0 +1,20 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      # Synchronize source code with the container
+      - .:/home/node/app
+      # Isolate dependencies in an anonymous volume
+      - /home/node/app/node_modules
+    ports:
+      - "3000:3000"
+
+  db:
+    image: mysql:8.0.30-debian
+    #restart: on-failure:5 | always
+    # poderia usar um env_file para trazer mais dinamismo
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: my_database
