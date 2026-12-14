@@ -1,6 +1,6 @@
 # fullcycle-docker-studies
-Hands-on Docker and container studies from Full Cycle 4.0, covering containerization, Dockerfiles, Docker Compose, networking, security, and production best practices.
 
+Hands-on Docker and container studies from Full Cycle 4.0, covering containerization, Dockerfiles, Docker Compose, networking, security, and production best practices.
 
 # 🐳 Docker & Containers — Full Cycle 4.0
 
@@ -23,16 +23,12 @@ exercises, technical concepts, and industry best practices.
 ## 📚 Course Progress
 
 - [ ] Docker in Practice
-  - [ ] Introduction and First Steps
+- [x] Introduction and First Steps
 - [ ] Docker for Development
 - [ ] Containers Deep Dive
 - [ ] Docker for Production
-
 
 ## 📂 Repository Structure
 
 Practical exercises, examples, and technical notes organized
 by course and module.
-
-
-
