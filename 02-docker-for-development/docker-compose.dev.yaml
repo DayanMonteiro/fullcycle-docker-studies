@@ -1,48 +1,77 @@
+include:
+  - ./external-api/docker-compose.external-api.yaml
+
 services:
-  web:
-    build:
-      args:
-        - NODEMON_VERSION=${NODEMON_VERSION:-3.1.7}
-      context: .
-      dockerfile: Dockerfile.dev
-    volumes:
-      # Synchronize source code with the container
-      - .:/home/node/app
-      # Isolate dependencies in an anonymous volume
-      - /home/node/app/node_modules
+  web1:
+    extends:
+      file: docker-compose.common.yaml
+      service: web
     ports:
-      - "3000:3000"
-    env_file:
-      - .env
-      # - path: .env.override
-      #   required: false
+      - 3000:3000
     depends_on:
       db:
         condition: service_healthy
-        restart: true # se o container deve ser reiniciado se caso a dependência falhar
+        # restart: true
 
+    # networks:
+    #   - my-external-network
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
+  
+  web2:
+    extends:
+      file: docker-compose.common.yaml
+      service: web
+    ports:
+      - 3001:3000
+    depends_on:
+      db:
+        condition: service_healthy
+        # restart: true
 
-
+  nginx:
+    image: nginx:1.19.10-alpine
+    # profiles: [nginx]
+    restart: always
+    ports:
+      - 4000:80
+    volumes:
+      - ./.docker/nginx/nginx.conf:/etc/nginx/nginx.conf
 
   db:
     image: mysql:8.0.30-debian
-    #restart: on-failure:5 | always
-    # poderia usar um env_file para trazer mais dinamismo
+
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: my_database
-    
-    # ports:
-    #   - 3306:3306
 
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 30s # interval - com que frequência o healthcheck é executado
-      timeout: 5s # timeout - quanto tempo esperar antes de considerar o healthcheck falhado
-      retries: 5 # retries - número de tentativas antes de considerar o container como falhado
-      start_period: 10s # start_period - tempo de espera antes de iniciar o healthcheck
-      #ou seja, o healthcheck será executado a cada 30 segundos, com um timeout de 5 segundos, 5 tentativas e um tempo de espera inicial de 10 segundos
-    # depends_on:
-    #   - xpto
-    # networks:
-    #   - external-api_default
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - my-external-network
+
+# Reference an existing network managed outside this project
+networks:
+  my-external-network:
+    external: true
+
+
+  # xpto: apenas para exemplificar o uso do restart no container do mysql
+  #   image: xpto:latest
+
+# networks:
+#   external-api_default:
+#     external: true
+
+
+# para host.docker.internal
+
+# mac ou linux (/etc/hosts)
+# windows (C:\Windows\System32\drivers\etc\hosts)
+
+# 127.0.0.1 host.docker.internal 
