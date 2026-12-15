@@ -22,6 +22,7 @@ services:
     extends:
       file: docker-compose.common.yaml
       service: web
+    profiles: [nginx]
     ports:
       - 3001:3000
     depends_on:
@@ -31,7 +32,7 @@ services:
 
   nginx:
     image: nginx:1.19.10-alpine
-    # profiles: [nginx]
+    profiles: [nginx]
     restart: always
     ports:
       - 4000:80
@@ -40,11 +41,11 @@ services:
 
   db:
     image: mysql:8.0.30-debian
-
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: my_database
-
+    ports:
+      - 3306:3306
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 30s
@@ -52,13 +53,27 @@ services:
       retries: 5
       start_period: 10s
 
-    networks:
-      - my-external-network
+  phpmyadmin:
+    image: phpmyadmin:5.2.1-apache
+    profiles: [debug]
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+    # networks:
+    #   - my-external-network
 
 # Reference an existing network managed outside this project
-networks:
-  my-external-network:
-    external: true
+# networks:
+#   my-external-network:
+#     external: true
 
 
   # xpto: apenas para exemplificar o uso do restart no container do mysql
@@ -67,7 +82,6 @@ networks:
 # networks:
 #   external-api_default:
 #     external: true
-
 
 # para host.docker.internal
 
