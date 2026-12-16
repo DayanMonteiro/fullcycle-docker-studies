@@ -1,0 +1,21 @@
+services:
+  external-api:
+    image: node:22.8.0-slim
+
+    # Listen on all IPv4 interfaces inside the container
+    command: npx json-server --watch api.json --port 9000 --host 0.0.0.0
+
+    ports:
+      - "9000:9000"
+
+    working_dir: /home/node/app
+
+    volumes:
+      - ./:/home/node/app
+    networks:
+      - my-external-network
+      
+# Reference an existing Docker network
+networks:
+  my-external-network:
+    external: true

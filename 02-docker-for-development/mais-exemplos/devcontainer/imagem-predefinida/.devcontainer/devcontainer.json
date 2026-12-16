@@ -1,0 +1,58 @@
+
+{
+  "name": "Java (Temurin)",
+
+  // Base development image
+  "image": "ghcr.io/bare-devcontainer/temurin:25-trixie",
+
+  // Default non-root development user
+  "remoteUser": "dev",
+
+  // Drop Linux capabilities for improved security
+  "runArgs": ["--cap-drop=ALL"],
+
+  // Prevent privilege escalation
+  "securityOpt": ["no-new-privileges"],
+
+  // Enable an init process for signal handling
+  "init": true,
+
+  "mounts": [
+    // Persist Maven dependencies across rebuilds
+    {
+      "source": "${devcontainerId}-temurin-m2",
+      "target": "/home/dev/.m2",
+      "type": "volume"
+    },
+
+    // Persist Gradle dependencies across rebuilds
+    {
+      "source": "${devcontainerId}-temurin-gradle",
+      "target": "/home/dev/.gradle",
+      "type": "volume"
+    },
+
+    // Persist Bash command history
+    {
+      "source": "${devcontainerId}-bash-history",
+      "target": "/home/dev/.local/state/bash",
+      "type": "volume"
+    }
+  ],
+  
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "redhat.java"
+      ],
+      "settings": {
+        "java.jdt.ls.java.home": "/usr/lib/jvm/temurin",
+        "[java]": {
+          "editor.defaultFormatter": "redhat.java",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  }
+}
