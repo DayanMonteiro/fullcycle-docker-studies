@@ -22,9 +22,9 @@ exercises, technical concepts, and industry best practices.
 
 ## 📚 Course Progress
 
-- [ ] Docker in Practice
+# Docker in Practice
 - [x] Introduction and First Steps
-- [ ] Docker for Development
+- [x] Docker for Development
 - [ ] Containers Deep Dive
 - [ ] Docker for Production
 
