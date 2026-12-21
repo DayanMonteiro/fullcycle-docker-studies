@@ -9,13 +9,13 @@ exercises, technical concepts, and industry best practices.
 
 ## 🎯 Learning Objectives
 
-- [ ] Understand container architecture and internal mechanisms.
-- [ ] Create efficient, secure, and maintainable Dockerfiles.
-- [ ] Containerize frontend and backend applications.
-- [ ] Configure Docker networks and volumes.
-- [ ] Manage multi-container applications with Docker Compose.
-- [ ] Run applications integrated with databases.
-- [ ] Optimize Docker images for production.
+- [x] Understand container architecture and internal mechanisms.
+- [x] Create efficient, secure, and maintainable Dockerfiles.
+- [x] Containerize frontend and backend applications.
+- [x] Configure Docker networks and volumes.
+- [x] Manage multi-container applications with Docker Compose.
+- [x] Run applications integrated with databases.
+- [x] Optimize Docker images for production.
 - [ ] Troubleshoot and debug containers.
 - [ ] Integrate Docker into CI/CD pipelines.
 - [ ] Containerize AI applications and agents.
@@ -25,7 +25,7 @@ exercises, technical concepts, and industry best practices.
 # Docker in Practice
 - [x] Introduction and First Steps
 - [x] Docker for Development
-- [ ] Containers Deep Dive
+- [x] Containers Deep Dive
 - [ ] Docker for Production
 
 ## 📂 Repository Structure
