@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:783dcda05322e90773b63767c1253b24cce70350ce89744eb61ada1a5ac7c142",
+      "size": 480,
+      "annotations": {
+        "io.containerd.image.name": "docker.io/dayan/test:latest",
+        "org.opencontainers.image.created": "2026-12-29T19:05:44Z",
+        "org.opencontainers.image.ref.name": "latest"
+      }
+    }
+  ]
+}
